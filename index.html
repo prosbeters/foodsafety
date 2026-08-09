@@ -1,0 +1,406 @@
+<html style="margin:0;padding:0;">
+<head>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>
+(function(){
+  var s=document.createElement('style');
+  s.textContent=':root{--bg:#0b1220;--card:#111a2e;--card2:#172340;--text:#e6edf7;--muted:#8aa0c2;--ok:#10b981;--warn:#f59e0b;--danger:#ef4444;--accent:#3b82f6;--border:rgba(138,160,194,.14)}.pulse-dot{animation:pulse 1.4s infinite}@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(1.6)}}.blink{animation:blink .9s infinite}@keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}.slide-in{animation:slide .35s ease}@keyframes slide{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}';
+  document.head.appendChild(s);
+})();
+</script>
+</head>
+<body style="margin:0; padding:0; background:var(--bg); font-family:'IBM Plex Sans',sans-serif; color:var(--text);">
+
+<!-- LOGIN OVERLAY -->
+<div id="loginOverlay" class="fixed inset-0 z-50 flex items-center justify-center transition-opacity duration-300" style="background: var(--bg);">
+  <div class="p-8 rounded-2xl w-full max-w-sm text-center slide-in mx-4" style="background: var(--card); border: 1px solid var(--border); box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);">
+      <div class="mx-auto mb-6 flex items-center justify-center" style="width:64px;height:64px;border-radius:16px;background:linear-gradient(135deg,#3b82f6,#8b5cf6);">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+      </div>
+      <h2 class="text-2xl font-bold mb-2" style="color: var(--text); letter-spacing:-.02em;">Akses Keamanan</h2>
+      <p class="text-sm mb-6" style="color: var(--muted);">Masukkan 6 digit kode sandi untuk mengakses Food Safety Monitor.</p>
+
+      <div class="mb-4 text-left">
+          <input type="text" id="passInput" maxlength="6" placeholder="Contoh: FS0001" class="w-full px-4 py-3 rounded-lg bg-gray-900 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all uppercase tracking-widest font-mono text-center text-xl shadow-inner" style="border: 1px solid var(--border);">
+          <p id="errorMsg" class="text-red-500 text-xs mt-3 hidden text-center font-medium bg-red-500/10 py-2 rounded-md">⚠️ Kode sandi tidak valid. Akses ditolak.</p>
+      </div>
+
+      <button id="loginBtn" class="w-full py-3.5 rounded-lg font-semibold transition-all hover:opacity-90 shadow-lg mt-2 flex items-center justify-center gap-2" style="background: var(--accent); color: #fff;">
+        Buka Kunci Sistem
+      </button>
+
+      <div class="mt-5 text-xs text-center" style="color: var(--muted);">
+        Kode ID Login WA <a href="https://wa.me/6281297774336" target="_blank" style="color: var(--accent); font-weight: 600; text-decoration: none;" class="hover:opacity-80 transition-opacity">081297774336</a>
+      </div>
+  </div>
+</div>
+
+<!-- MAIN APP CONTENT (HIDDEN BY DEFAULT) -->
+<div id="mainContent" style="display:none; background-color:transparent; box-sizing:border-box;">
+<div class="max-w-6xl mx-auto px-5 py-10">
+
+  <!-- HEADER -->
+  <div class="mb-8">
+    <div class="flex flex-wrap items-center gap-3 mb-3">
+      <div style="width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#3b82f6,#8b5cf6);display:flex;align-items:center;justify-content:center">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 2a10 10 0 1 0 10 10A4 4 0 0 0 12 10V2z"/><path d="M12 2v8"/><path d="M2 12h20"/></svg>
+      </div>
+      <div>
+        <p style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.2em;color:var(--muted)">AI COPILOT · FOOD SAFETY MONITOR v2.6</p>
+        <h1 class="text-3xl font-bold" style="letter-spacing:-.02em">Sistem Pemantauan Cerdas Real-Time</h1>
+      </div>
+      <div class="ml-auto flex items-center gap-2 text-xs px-3 py-1.5 rounded-full" style="background:rgba(16,185,129,.12);color:var(--ok)">
+        <span class="pulse-dot inline-block w-2 h-2 rounded-full" style="background:var(--ok)"></span>
+        AI AKTIF · 12 SENSOR ONLINE
+      </div>
+    </div>
+    <p style="color:var(--muted)">Deteksi anomali suhu · Hitung skor risiko bakteri · Beri tindakan koreksi otomatis · Prediksi waktu kritis.</p>
+  </div>
+
+  <!-- SCOREBOARD -->
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+    <div class="rounded-xl p-4" style="background:var(--card);border:1px solid var(--border)">
+      <div class="text-xs uppercase tracking-wide mb-1" style="color:var(--muted)">Skor Risiko</div>
+      <div id="riskScore" class="text-3xl font-bold" style="color:var(--ok)">12</div>
+      <div id="riskLabel" class="text-xs mt-1 font-semibold" style="color:var(--ok)">AMAN</div>
+    </div>
+    <div class="rounded-xl p-4" style="background:var(--card);border:1px solid var(--border)">
+      <div class="text-xs uppercase tracking-wide mb-1" style="color:var(--muted)">Anomali Terdeteksi</div>
+      <div id="anomCount" class="text-3xl font-bold" style="color:var(--text)">0</div>
+      <div class="text-xs mt-1" style="color:var(--muted)">per 24 jam terakhir</div>
+    </div>
+    <div class="rounded-xl p-4" style="background:var(--card);border:1px solid var(--border)">
+      <div class="text-xs uppercase tracking-wide mb-1" style="color:var(--muted)">Waktu Aman Tersisa</div>
+      <div id="safeTime" class="text-3xl font-bold" style="color:var(--ok)">∞</div>
+      <div class="text-xs mt-1" style="color:var(--muted)">jam sebelum zona bahaya</div>
+    </div>
+    <div class="rounded-xl p-4" style="background:var(--card);border:1px solid var(--border)">
+      <div class="text-xs uppercase tracking-wide mb-1" style="color:var(--muted)">Efisiensi AI</div>
+      <div class="text-3xl font-bold" style="color:var(--accent)">-78%</div>
+      <div class="text-xs mt-1" style="color:var(--muted)">waktu admin berkurang</div>
+    </div>
+  </div>
+
+  <!-- CHART + CONTROL -->
+  <div class="grid md:grid-cols-3 gap-4 mb-6">
+    <div class="md:col-span-2 rounded-xl p-5" style="background:var(--card);border:1px solid var(--border)">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-semibold">Trend Suhu 24 Jam — Kulkas Daging 01</h3>
+        <button id="crisisBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold" style="background:rgba(239,68,68,.15);color:#fca5a5;border:1px solid rgba(239,68,68,.3)">⚠️ SIMULASI KRISIS</button>
+      </div>
+      <div id="tempChart" style="height:300px;width:100%"></div>
+    </div>
+    <div class="rounded-xl p-5" style="background:var(--card);border:1px solid var(--border)">
+      <h3 class="font-semibold mb-4">Kontrol Simulasi</h3>
+      <div class="space-y-5">
+        <div>
+          <div class="flex justify-between text-xs mb-1.5"><span style="color:var(--muted)">Suhu Kulkas Saat Ini</span><span id="valT" class="font-mono font-bold" style="color:var(--ok)">3.2 °C</span></div>
+          <input id="sT" type="range" min="-25" max="25" step="0.1" value="3.2" class="w-full">
+          <div class="flex justify-between text-[10px] mt-1" style="color:var(--muted)"><span>-25 °C</span><span style="color:var(--ok)">AMAN 1-4</span><span>25 °C</span></div>
+        </div>
+        <div>
+          <div class="flex justify-between text-xs mb-1.5"><span style="color:var(--muted)">Durasi Melebihi Batas</span><span id="valD" class="font-mono font-bold" style="color:var(--text)">0 menit</span></div>
+          <input id="sD" type="range" min="0" max="360" step="5" value="0" class="w-full">
+          <div class="flex justify-between text-[10px] mt-1" style="color:var(--muted)"><span>0</span><span style="color:var(--warn)">PERINGATAN 120m</span><span style="color:var(--danger)">KRITIS 240m</span></div>
+        </div>
+        <div>
+          <div class="flex justify-between text-xs mb-1.5"><span style="color:var(--muted)">Jumlah Bahan Rawan</span><span id="valV" class="font-mono font-bold" style="color:var(--text)">12 kg</span></div>
+          <input id="sV" type="range" min="0" max="200" step="1" value="12" class="w-full">
+        </div>
+        <button id="resetBtn" class="w-full py-2 rounded-lg text-sm font-semibold" style="background:var(--accent);color:#fff">↺ Reset Ke Kondisi Normal</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI ANALYSIS PANEL -->
+  <div class="grid md:grid-cols-2 gap-4 mb-4">
+    <div class="rounded-xl p-5" style="background:var(--card);border:1px solid var(--border)">
+      <div class="flex items-center gap-2 mb-3">
+        <div style="width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#3b82f6,#8b5cf6);display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px">AI</div>
+        <h3 class="font-semibold">Analisis & Rekomendasi Otomatis</h3>
+      </div>
+      <div id="aiBox" class="slide-in rounded-lg p-4 text-sm" style="background:var(--card2);border:1px solid var(--border);line-height:1.7">
+        ✅ <strong>Semua parameter dalam batas aman.</strong><br/>
+        Suhu kulkas stabil 3.2 °C. Tidak ada risiko pertumbuhan bakteri (<em>Salmonella, E. coli, Listeria</em>). FIFO berjalan normal. Tidak diperlukan tindakan khusus.
+      </div>
+    </div>
+    <div class="rounded-xl p-5" style="background:var(--card);border:1px solid var(--border)">
+      <h3 class="font-semibold mb-3">Prediksi Pertumbuhan Bakteri (Model AI)</h3>
+      <div id="bactChart" style="height:220px;width:100%"></div>
+    </div>
+  </div>
+
+  <!-- LOG ALERT -->
+  <div class="rounded-xl p-5" style="background:var(--card);border:1px solid var(--border)">
+    <h3 class="font-semibold mb-3">Log Peringatan AI (Live)</h3>
+    <div id="logBox" class="rounded-lg p-4 font-mono text-xs space-y-1.5" style="background:#060b16;border:1px solid var(--border);max-height:220px;overflow-y:auto">
+      <div style="color:var(--ok)">[20:49:01] SYSTEM · AI engine loaded · model HACCP-v9 aktif</div>
+      <div style="color:var(--muted)">[20:49:02] SENSOR · 12 node terhubung · latency 214 ms</div>
+      <div style="color:var(--ok)">[20:49:03] SCAN · Semua CCP dalam batas toleransi</div>
+    </div>
+  </div>
+
+  <p class="text-center text-xs mt-6" style="color:var(--muted)">Model prediksi berdasarkan data FDA & Codex Alimentarius · Simulasi untuk demonstrasi penerapan AI di F&B</p>
+</div>
+</div>
+
+<script>
+(function(){
+  // --- PASSWORD SECURITY LOGIC ---
+  // Daftar 500 password valid. Anda bisa menghapus atau menambahkan password di dalam tanda kutip ini.
+  var validPasswords = [
+    "X001B3", "X002C6", "X003D9", "X004E2", "X005A5", "X006B8", "X007C1", "X008D4", "X009E7", "X010A0",
+    "X011B3", "X012C6", "X013D9", "X014E2", "X015A5", "X016B8", "X017C1", "X018D4", "X019E7", "X020A0",
+    "X021B3", "X022C6", "X023D9", "X024E2", "X025A5", "X026B8", "X027C1", "X028D4", "X029E7", "X030A0",
+    "X031B3", "X032C6", "X033D9", "X034E2", "X035A5", "X036B8", "X037C1", "X038D4", "X039E7", "X040A0",
+    "X041B3", "X042C6", "X043D9", "X044E2", "X045A5", "X046B8", "X047C1", "X048D4", "X049E7", "X050A0",
+    "X051B3", "X052C6", "X053D9", "X054E2", "X055A5", "X056B8", "X057C1", "X058D4", "X059E7", "X060A0",
+    "X061B3", "X062C6", "X063D9", "X064E2", "X065A5", "X066B8", "X067C1", "X068D4", "X069E7", "X070A0",
+    "X071B3", "X072C6", "X073D9", "X074E2", "X075A5", "X076B8", "X077C1", "X078D4", "X079E7", "X080A0",
+    "X081B3", "X082C6", "X083D9", "X084E2", "X085A5", "X086B8", "X087C1", "X088D4", "X089E7", "X090A0",
+    "X091B3", "X092C6", "X093D9", "X094E2", "X095A5", "X096B8", "X097C1", "X098D4", "X099E7", "X100A0",
+    "X101B3", "X102C6", "X103D9", "X104E2", "X105A5", "X106B8", "X107C1", "X108D4", "X109E7", "X110A0",
+    "X111B3", "X112C6", "X113D9", "X114E2", "X115A5", "X116B8", "X117C1", "X118D4", "X119E7", "X120A0",
+    "X121B3", "X122C6", "X123D9", "X124E2", "X125A5", "X126B8", "X127C1", "X128D4", "X129E7", "X130A0",
+    "X131B3", "X132C6", "X133D9", "X134E2", "X135A5", "X136B8", "X137C1", "X138D4", "X139E7", "X140A0",
+    "X141B3", "X142C6", "X143D9", "X144E2", "X145A5", "X146B8", "X147C1", "X148D4", "X149E7", "X150A0",
+    "X151B3", "X152C6", "X153D9", "X154E2", "X155A5", "X156B8", "X157C1", "X158D4", "X159E7", "X160A0",
+    "X161B3", "X162C6", "X163D9", "X164E2", "X165A5", "X166B8", "X167C1", "X168D4", "X169E7", "X170A0",
+    "X171B3", "X172C6", "X173D9", "X174E2", "X175A5", "X176B8", "X177C1", "X178D4", "X179E7", "X180A0",
+    "X181B3", "X182C6", "X183D9", "X184E2", "X185A5", "X186B8", "X187C1", "X188D4", "X189E7", "X190A0",
+    "X191B3", "X192C6", "X193D9", "X194E2", "X195A5", "X196B8", "X197C1", "X198D4", "X199E7", "X200A0",
+    "X201B3", "X202C6", "X203D9", "X204E2", "X205A5", "X206B8", "X207C1", "X208D4", "X209E7", "X210A0",
+    "X211B3", "X212C6", "X213D9", "X214E2", "X215A5", "X216B8", "X217C1", "X218D4", "X219E7", "X220A0",
+    "X221B3", "X222C6", "X223D9", "X224E2", "X225A5", "X226B8", "X227C1", "X228D4", "X229E7", "X230A0",
+    "X231B3", "X232C6", "X233D9", "X234E2", "X235A5", "X236B8", "X237C1", "X238D4", "X239E7", "X240A0",
+    "X241B3", "X242C6", "X243D9", "X244E2", "X245A5", "X246B8", "X247C1", "X248D4", "X249E7", "X250A0",
+    "X251B3", "X252C6", "X253D9", "X254E2", "X255A5", "X256B8", "X257C1", "X258D4", "X259E7", "X260A0",
+    "X261B3", "X262C6", "X263D9", "X264E2", "X265A5", "X266B8", "X267C1", "X268D4", "X269E7", "X270A0",
+    "X271B3", "X272C6", "X273D9", "X274E2", "X275A5", "X276B8", "X277C1", "X278D4", "X279E7", "X280A0",
+    "X281B3", "X282C6", "X283D9", "X284E2", "X285A5", "X286B8", "X287C1", "X288D4", "X289E7", "X290A0",
+    "X291B3", "X292C6", "X293D9", "X294E2", "X295A5", "X296B8", "X297C1", "X298D4", "X299E7", "X300A0",
+    "X301B3", "X302C6", "X303D9", "X304E2", "X305A5", "X306B8", "X307C1", "X308D4", "X309E7", "X310A0",
+    "X311B3", "X312C6", "X313D9", "X314E2", "X315A5", "X316B8", "X317C1", "X318D4", "X319E7", "X320A0",
+    "X321B3", "X322C6", "X323D9", "X324E2", "X325A5", "X326B8", "X327C1", "X328D4", "X329E7", "X330A0",
+    "X331B3", "X332C6", "X333D9", "X334E2", "X335A5", "X336B8", "X337C1", "X338D4", "X339E7", "X340A0",
+    "X341B3", "X342C6", "X343D9", "X344E2", "X345A5", "X346B8", "X347C1", "X348D4", "X349E7", "X350A0",
+    "X351B3", "X352C6", "X353D9", "X354E2", "X355A5", "X356B8", "X357C1", "X358D4", "X359E7", "X360A0",
+    "X361B3", "X362C6", "X363D9", "X364E2", "X365A5", "X366B8", "X367C1", "X368D4", "X369E7", "X370A0",
+    "X371B3", "X372C6", "X373D9", "X374E2", "X375A5", "X376B8", "X377C1", "X378D4", "X379E7", "X380A0",
+    "X381B3", "X382C6", "X383D9", "X384E2", "X385A5", "X386B8", "X387C1", "X388D4", "X389E7", "X390A0",
+    "X391B3", "X392C6", "X393D9", "X394E2", "X395A5", "X396B8", "X397C1", "X398D4", "X399E7", "X400A0",
+    "X401B3", "X402C6", "X403D9", "X404E2", "X405A5", "X406B8", "X407C1", "X408D4", "X409E7", "X410A0",
+    "X411B3", "X412C6", "X413D9", "X414E2", "X415A5", "X416B8", "X417C1", "X418D4", "X419E7", "X420A0",
+    "X421B3", "X422C6", "X423D9", "X424E2", "X425A5", "X426B8", "X427C1", "X428D4", "X429E7", "X430A0",
+    "X431B3", "X432C6", "X433D9", "X434E2", "X435A5", "X436B8", "X437C1", "X438D4", "X439E7", "X440A0",
+    "X441B3", "X442C6", "X443D9", "X444E2", "X445A5", "X446B8", "X447C1", "X448D4", "X449E7", "X450A0",
+    "X451B3", "X452C6", "X453D9", "X454E2", "X455A5", "X456B8", "X457C1", "X458D4", "X459E7", "X460A0",
+    "X461B3", "X462C6", "X463D9", "X464E2", "X465A5", "X466B8", "X467C1", "X468D4", "X469E7", "X470A0",
+    "X471B3", "X472C6", "X473D9", "X474E2", "X475A5", "X476B8", "X477C1", "X478D4", "X479E7", "X480A0",
+    "X481B3", "X482C6", "X483D9", "X484E2", "X485A5", "X486B8", "X487C1", "X488D4", "X489E7", "X490A0",
+    "X491B3", "X492C6", "X493D9", "X494E2", "X495A5", "X496B8", "X497C1", "X498D4", "X499E7", "X500A0"
+  ];
+
+  var loginBtn = document.getElementById('loginBtn');
+  var passInput = document.getElementById('passInput');
+  var errorMsg = document.getElementById('errorMsg');
+  var loginOverlay = document.getElementById('loginOverlay');
+  var mainContent = document.getElementById('mainContent');
+
+  function attemptLogin() {
+      var enteredCode = passInput.value.trim().toUpperCase();
+      
+      if(validPasswords.includes(enteredCode)) {
+          // Success
+          errorMsg.classList.add('hidden');
+          passInput.style.borderColor = 'var(--ok)';
+          
+          // Fade out transition
+          loginOverlay.style.opacity = '0';
+          setTimeout(function(){
+              loginOverlay.style.display = 'none';
+              mainContent.style.display = 'block';
+              
+              // Initialize application logic AFTER content is visible
+              initApp(); 
+          }, 300);
+      } else {
+          // Failed
+          errorMsg.classList.remove('hidden');
+          passInput.style.borderColor = 'var(--danger)';
+          passInput.value = ''; // clear input
+      }
+  }
+
+  loginBtn.addEventListener('click', attemptLogin);
+  passInput.addEventListener('keypress', function(e){
+      if(e.key === 'Enter') attemptLogin();
+  });
+
+  // --- MAIN APPLICATION LOGIC ---
+  function initApp() {
+    // ---- ECharts init ----
+    var tempEl=document.getElementById('tempChart'), bactEl=document.getElementById('bactChart');
+    if(typeof echarts==='undefined'){return;}
+    
+    // We init charts now because they need visible dimensions to render correctly
+    var tempChart=echarts.init(tempEl), bactChart=echarts.init(bactEl);
+    var ok='#10b981',warn='#f59e0b',danger='#ef4444',accent='#3b82f6',muted='#8aa0c2',text='#e6edf7';
+
+    // generate baseline 24h (144 data points = every 10 min)
+    var hours=[], baseData=[];
+    for(var i=0;i<144;i++){
+      var h=Math.floor(i*10/60);
+      hours.push((h<10?'0'+h:h)+':'+((i*10)%60===0?'00':(i*10)%60));
+      baseData.push(+(3+Math.sin(i/12)*0.6+(Math.random()-.5)*0.4).toFixed(2));
+    }
+    var data=baseData.slice();
+
+    function drawTemp(){
+      tempChart.setOption({
+        backgroundColor:'transparent',
+        tooltip:{trigger:'axis',formatter:function(p){return p[0].axisValue+'<br/><b>Suhu: '+p[0].value+' °C</b>'}},
+        grid:{left:40,right:20,top:20,bottom:30},
+        xAxis:{type:'category',data:hours,axisLabel:{color:muted,interval:14},axisLine:{lineStyle:{color:muted}},splitLine:{show:false}},
+        yAxis:{type:'value',min:-2,max:12,axisLabel:{color:muted,formatter:'{value} °C'},splitLine:{lineStyle:{color:'rgba(138,160,194,.1)'}}},
+        visualMap:{show:false,pieces:[
+          {lt:1,color:danger},{gte:1,lte:4,color:ok},{gt:4,lte:5,color:warn},{gt:5,color:danger}
+        ]},
+        series:[{
+          type:'line',data:data,smooth:true,symbol:'none',lineStyle:{width:3},
+          markLine:{silent:true,symbol:'none',lineStyle:{type:'dashed',width:1.5},data:[
+            {yAxis:1,label:{formatter:'Batas Bawah 1°C',color:warn},lineStyle:{color:warn}},
+            {yAxis:4,label:{formatter:'Batas Atas 4°C',color:warn},lineStyle:{color:warn}},
+            {yAxis:5,label:{formatter:'BAHAYA >5°C',color:danger},lineStyle:{color:danger}}
+          ]},
+          areaStyle:{color:{type:'linear',x:0,y:0,x2:0,y2:1,colorStops:[{offset:0,color:'rgba(59,130,246,.35)'},{offset:1,color:'rgba(59,130,246,0)'}]}}
+        }]
+      },true);
+    }
+    drawTemp();
+
+    function drawBact(t,h){
+      var xs=[], ys=[];
+      var rate = t<=4 ? 0.005 : (t<=20 ? 0.15*(t-4) : 0.35*(t-4));
+      for(var i=0;i<=8;i+=0.25){
+        xs.push(i.toFixed(1)+' j');
+        var n = Math.pow(10, 3 + rate*i);
+        if(n>1e9) n=1e9;
+        ys.push(n);
+      }
+      bactChart.setOption({
+        backgroundColor:'transparent',
+        tooltip:{trigger:'axis',formatter:function(p){return p[0].axisValue+'<br/>Populasi: <b>'+p[0].value.toExponential(1)+'</b> CFU/g'}},
+        grid:{left:55,right:20,top:20,bottom:30},
+        xAxis:{type:'category',data:xs,axisLabel:{color:muted,interval:8},axisLine:{lineStyle:{color:muted}}},
+        yAxis:{type:'log',min:1e3,max:1e9,axisLabel:{color:muted,formatter:'{value}'},splitLine:{lineStyle:{color:'rgba(138,160,194,.1)'}},name:'CFU/g',nameTextStyle:{color:muted}},
+        series:[{
+          type:'line',data:ys,smooth:true,symbol:'none',lineStyle:{width:3,color: rate<0.1?ok:(rate<1?warn:danger)},
+          markLine:{silent:true,symbol:'none',lineStyle:{type:'dashed',color:danger,width:1.5},data:[{yAxis:1e6,label:{formatter:'AMBANG BAHAYA 10⁶',color:danger}}]},
+          areaStyle:{color:{type:'linear',x:0,y:0,x2:0,y2:1,colorStops:[{offset:0,color:rate<0.1?'rgba(16,185,129,.35)':(rate<1?'rgba(245,158,11,.35)':'rgba(239,68,68,.4)')},{offset:1,color:'rgba(0,0,0,0)'}]}}
+        }]
+      },true);
+    }
+    drawBact(3.2,0);
+
+    // ---- Logic engine ----
+    var sT=document.getElementById('sT'),sD=document.getElementById('sD'),sV=document.getElementById('sV');
+    var vT=document.getElementById('valT'),vD=document.getElementById('valD'),vV=document.getElementById('valV');
+    var riskScore=document.getElementById('riskScore'),riskLabel=document.getElementById('riskLabel');
+    var anomCount=document.getElementById('anomCount'),safeTime=document.getElementById('safeTime');
+    var aiBox=document.getElementById('aiBox'),logBox=document.getElementById('logBox');
+    var crisisBtn=document.getElementById('crisisBtn'),resetBtn=document.getElementById('resetBtn');
+    var anom=0;
+
+    function log(msg,level){
+      var now=new Date();
+      var t=('0'+now.getHours()).slice(-2)+':'+('0'+now.getMinutes()).slice(-2)+':'+('0'+now.getSeconds()).slice(-2);
+      var c=level==='ok'?ok:level==='warn'?warn:level==='danger'?danger:muted;
+      var d=document.createElement('div');d.style.color=c;d.textContent='['+t+'] '+msg;
+      logBox.insertBefore(d,logBox.firstChild);
+      while(logBox.children.length>40) logBox.removeChild(logBox.lastChild);
+    }
+
+    function recompute(){
+      var T=parseFloat(sT.value), D=parseInt(sD.value), V=parseInt(sV.value);
+      vT.textContent=T.toFixed(1)+' °C';
+      vD.textContent=D+' menit';
+      vV.textContent=V+' kg';
+      vT.style.color=(T>=1&&T<=4)?ok:(T>4&&T<=5||T<1)?warn:danger;
+
+      var tempRisk = T<=4?0:(T<=5?25:(T<=10?50:(T<=15?70:85)));
+      if(T<1) tempRisk=15;
+      var timeRisk = D<=60?0:(D<=120?20:(D<=180?45:(D<=240?70:90)));
+      var volRisk = Math.min(V/2,50);
+      var score = Math.round(0.5*tempRisk + 0.35*timeRisk + 0.15*volRisk);
+      riskScore.textContent=score;
+      
+      var col,lab;
+      if(score<=20){col=ok;lab='AMAN'}
+      else if(score<=45){col=warn;lab='WASPADA'}
+      else if(score<=70){col='#f97316';lab='BAHAYA RENDAH'}
+      else {col=danger;lab='KRITIS · SEGERA TINDAK'}
+      riskScore.style.color=col;riskLabel.style.color=col;riskLabel.textContent=lab;
+
+      var safe;
+      if(T<=4){safe='∞';safeTime.style.color=ok}
+      else if(T<=5){safe='~4';safeTime.style.color=warn}
+      else if(T<=10){safe='~1.5';safeTime.style.color='#f97316'}
+      else if(T<=15){safe='~0.7';safeTime.style.color=danger}
+      else {safe='< 0.5';safeTime.style.color=danger}
+      safeTime.textContent=safe;
+
+      drawBact(T,D/60);
+
+      var ai='';
+      if(score<=20){
+        ai='✅ <strong>Semua parameter dalam batas aman.</strong><br/>Suhu kulkas stabil '+T.toFixed(1)+' °C. Tidak ada risiko pertumbuhan bakteri. FIFO berjalan normal.';
+      } else if(score<=45){
+        anom++;anomCount.textContent=anom;
+        log('AI · Suhu terdeteksi '+T.toFixed(1)+'°C melebihi batas atas 4°C','warn');
+        ai='⚠️ <strong>PERINGATAN — Suhu naik di atas ambang.</strong><br/>Terdeteksi suhu <b>'+T.toFixed(1)+' °C</b> selama '+D+' menit. <b>Tindakan AI:</b><br/>• Kirim notifikasi ke WhatsApp Kepala Dapur<br/>• Periksa pintu kulkas & kondensor';
+      } else if(score<=70){
+        anom++;anomCount.textContent=anom;
+        log('AI · ANOMALI · Suhu '+T.toFixed(1)+'°C · durasi '+D+' menit','danger');
+        ai='🔥 <strong>BAHAYA — Zona bahaya aktif.</strong><br/>Suhu <b>'+T.toFixed(1)+' °C</b> / '+D+' menit. Populasi bakteri diprediksi meningkat cepat. <b>Tindakan:</b><br/>• Alarm di ruang dingin aktif<br/>• Pindahkan '+Math.min(V,40)+' kg bahan ke kulkas cadangan';
+      } else {
+        anom+=2;anomCount.textContent=anom;
+        log('AI · KRISIS · Melampaui 4 jam zona bahaya · SKOR '+score,'danger');
+        ai='🚨 <strong>KRITIS — Wajib buang bahan.</strong><br/>Suhu <b>'+T.toFixed(1)+' °C</b> / '+D+' menit. Melebihi aturan Codex 4 jam zona bahaya.<br/>• <span class="blink" style="color:'+danger+'">SEMUA '+V+' kg bahan di unit ini WAJIB DIMUSNAHKAN</span><br/>• Tim HACCP investigasi 24 jam';
+      }
+      aiBox.innerHTML=ai;
+      aiBox.classList.remove('slide-in');void aiBox.offsetWidth;aiBox.classList.add('slide-in');
+    }
+
+    sT.addEventListener('input',recompute);
+    sD.addEventListener('input',recompute);
+    sV.addEventListener('input',recompute);
+
+    crisisBtn.addEventListener('click',function(){
+      for(var i=data.length-12;i<data.length;i++){
+        data[i]=+(4.5+(i-data.length+12)*0.55+(Math.random()-.5)*0.2).toFixed(2);
+      }
+      drawTemp();
+      sT.value=9.2;sD.value=160;sV.value=85;
+      log('SENSOR · KULKAS-01 kompresor mati · suhu naik drastis','danger');
+      log('AI · Deteksi pola kegagalan kompresor · confidence 98.7%','danger');
+      recompute();
+    });
+
+    resetBtn.addEventListener('click',function(){
+      data=baseData.slice();drawTemp();
+      sT.value=3.2;sD.value=0;sV.value=12;
+      log('SYSTEM · Reset ke kondisi baseline normal','ok');
+      recompute();
+    });
+
+    window.addEventListener('resize',function(){tempChart.resize();bactChart.resize()});
+  } // End of initApp()
+
+})();
+</script>
+</body>
+</html>
